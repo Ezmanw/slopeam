@@ -57,7 +57,8 @@ with torch.no_grad():
 from onnxruntime.quantization import quantize_dynamic, QuantType
 import onnxruntime as ort
 int8 = f"{out}/movetoy-step-int8.onnx"
-quantize_dynamic(fp32, int8, weight_type=QuantType.QInt8)
+# Only MatMul/Gemm: ConvInteger has no kernel in ONNX Runtime Mobile.
+quantize_dynamic(fp32, int8, weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul", "Gemm"])
 
 feeds = {"x": x.numpy(), "t": t.numpy(), "tokens": tokens.numpy(), "cfg_scale": s.numpy()}
 for path in (fp32, int8):
@@ -82,7 +83,7 @@ for steps in (4, 24):
     big = [np.kron(f, np.ones((6, 6, 1), np.uint8)) for f in frames]
     imageio.mimsave(f"{out}/test-int8-{steps}steps.mp4", big, fps=8)
 
-meta = dict(name="movetoy", version=1, frames=cfg.frames, size=cfg.size, text=cfg.text,
+meta = dict(name="movetoy", version=2, frames=cfg.frames, size=cfg.size, text=cfg.text,
             max_tokens=cfg.max_tokens, pad=pad, null=null, bos=258, sep=259, hash_offset=260, hash_buckets=16384,
             max_bytes=256, shift=2.0, cfg_scale=3.0, fps=8, files={"int8": os.path.basename(int8)})
 json.dump(meta, open(f"{out}/movetoy.json", "w"), indent=2)

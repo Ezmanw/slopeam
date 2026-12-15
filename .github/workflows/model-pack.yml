@@ -23,7 +23,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete models-movetoy-v1 -y --cleanup-tag || true
-          gh release create models-movetoy-v1 --title "Model drop: Movetoy v1" \
-            --notes "Movetoy (MIT, 51M params) as int8 ONNX. Patch notes: blobs now 12% blobbier. Probably." \
+          gh release delete models-movetoy-v2 -y --cleanup-tag || true
+          gh release create models-movetoy-v2 --title "Model drop: Movetoy v2" \
+            --notes "Movetoy (MIT, 51M params) as int8 ONNX. Patch notes: now actually runs on phones. Blobs unchanged." \
             pack/movetoy-step-int8.onnx pack/movetoy.json pack/test-int8-4steps.mp4 pack/test-int8-24steps.mp4

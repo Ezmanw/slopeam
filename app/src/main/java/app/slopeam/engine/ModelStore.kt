@@ -64,7 +64,7 @@ class ModelStore(context: Context) {
     }
 
     companion object {
-        const val RELEASE = "models-movetoy-v1"
+        const val RELEASE = "models-movetoy-v2"
         const val BASE = "https://github.com/Ezmanw/slopeam/releases/download/$RELEASE"
     }
 }
