@@ -9,7 +9,7 @@ UI shell plus a placeholder engine that fakes progress. No real models yet.
 ## Build
 
 Open in Android Studio (it will generate the Gradle wrapper), then run `app`.
-Min SDK 29, target 35, Kotlin + Jetpack Compose.
+Min SDK 21 (Android 5.0), target 35. One universal APK for every device, Kotlin + Jetpack Compose.
 
 ## Layout
 
@@ -23,3 +23,12 @@ Min SDK 29, target 35, Kotlin + Jetpack Compose.
 - Clips up to 30 s; long ones are built in 3 s chunks and degrade as they go
 - Tap the title 7 times for Maximum Slop mode
 - Swear lines only when Settings → Swearing is on
+
+## CI
+
+Every push to `main` builds a release APK (Actions → Build APK → artifacts). Pushing a `v*` tag also attaches it to a GitHub release.
+
+Signing uses these repo secrets; without them the APK is signed with a throwaway debug key:
+
+- `KEYSTORE_BASE64` – the .jks file, base64-encoded
+- `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`

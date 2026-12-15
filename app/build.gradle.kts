@@ -10,14 +10,30 @@ android {
 
     defaultConfig {
         applicationId = "app.slopeam"
-        minSdk = 29
+        minSdk = 21 // Android 5.0: every potato is welcome
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
     }
 
+    // CI passes these in from GitHub secrets. Without them, release falls back to the debug key.
+    val ksPath = System.getenv("SIGNING_KEYSTORE_PATH")
+    signingConfigs {
+        if (ksPath != null) create("release") {
+            storeFile = file(ksPath)
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+        }
+    }
+
+    // One universal APK: every ABI, every screen. No splits.
+    splits { abi { isEnable = false } }
+
     buildTypes {
         release {
+            signingConfig = if (ksPath != null) signingConfigs.getByName("release")
+                            else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
