@@ -34,6 +34,7 @@ fun SlopeamApp(vm: SlopeamViewModel = viewModel()) {
     val route = current?.destination?.route
 
     MaterialTheme(colorScheme = darkColorScheme()) {
+        CrashReport()
         Scaffold(bottomBar = {
             NavigationBar {
                 listOf(
@@ -186,4 +187,28 @@ fun shareClip(ctx: android.content.Context, clip: File) {
         .putExtra(Intent.EXTRA_STREAM, clipUri(ctx, clip))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     ctx.startActivity(Intent.createChooser(intent, "Share slop"))
+}
+
+@Composable
+private fun CrashReport() {
+    val ctx = LocalContext.current
+    val file = remember { File(ctx.filesDir, "last_crash.txt") }
+    var text by remember { mutableStateOf(file.takeIf { it.exists() }?.readText()) }
+    val report = text ?: return
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    AlertDialog(
+        onDismissRequest = { file.delete(); text = null },
+        title = { Text("Slopeam crashed last time") },
+        text = {
+            Text(report.take(1500), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.verticalScroll(rememberScrollState()))
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
+                file.delete(); text = null
+            }) { Text("Copy and close") }
+        },
+        dismissButton = { TextButton(onClick = { file.delete(); text = null }) { Text("Close") } },
+    )
 }

@@ -35,7 +35,7 @@ android {
             signingConfig = if (ksPath != null) signingConfigs.getByName("release")
                             else signingConfigs.getByName("debug")
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
