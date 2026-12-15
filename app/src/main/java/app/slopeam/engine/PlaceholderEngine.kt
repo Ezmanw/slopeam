@@ -6,9 +6,10 @@ import kotlinx.coroutines.delay
 class PlaceholderEngine : VideoEngine {
     override suspend fun generate(request: GenerationRequest, onEvent: (GenerationEvent) -> Unit) {
         for (stage in Stage.entries) {
-            for (i in 1..10) {
-                delay(120L * request.quality.steps / 4)
-                onEvent(GenerationEvent.Progress(stage, i / 10f))
+            val ticks = if (stage == Stage.VIDEO) 10 * request.chunks else 10
+            for (i in 1..ticks) {
+                delay(30L * request.quality.steps)
+                onEvent(GenerationEvent.Progress(stage, i / ticks.toFloat(), chunk = (i - 1) / 10))
             }
         }
         onEvent(GenerationEvent.Failed("No model installed yet. Placeholder engine only."))

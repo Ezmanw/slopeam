@@ -1,8 +1,14 @@
 package app.slopeam.ui
 
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
 import app.slopeam.data.EasterEggs
+import app.slopeam.engine.MAX_DURATION_SEC
+import app.slopeam.engine.MIN_DURATION_SEC
 import app.slopeam.engine.Quality
 
 @Composable
@@ -55,8 +63,14 @@ fun CreateScreen(vm: SlopeamViewModel) {
     val ctx = LocalContext.current
     var prompt by remember { mutableStateOf("") }
     var quality by remember { mutableStateOf(Quality.STANDARD) }
+    var duration by remember { mutableFloatStateOf(3f) }
+    var inputVideo by remember { mutableStateOf<Uri?>(null) }
+    val pickVideo = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> if (uri != null) inputVideo = uri }
 
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Text(
             if (maxSlop) "Slopeam · Maximum Slop" else "Slopeam",
             style = MaterialTheme.typography.headlineMedium,
@@ -66,8 +80,29 @@ fun CreateScreen(vm: SlopeamViewModel) {
         )
         OutlinedTextField(
             value = prompt, onValueChange = { prompt = it },
-            label = { Text("Describe a clip") },
+            label = { Text(if (inputVideo == null) "Describe a clip" else "Describe what happens next (optional)") },
             modifier = Modifier.fillMaxWidth(), minLines = 3,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                pickVideo.launch(PickVisualMediaRequest(PickVisualMedia.VideoOnly))
+            }) {
+                Icon(Icons.Default.VideoFile, null)
+                Spacer(Modifier.width(8.dp))
+                Text(if (inputVideo == null) "Start from a video" else "Video added")
+            }
+            if (inputVideo != null) TextButton(onClick = { inputVideo = null }) { Text("Remove") }
+        }
+        Text("Length: ${duration.toInt()} s", style = MaterialTheme.typography.labelLarge)
+        Slider(
+            value = duration, onValueChange = { duration = it },
+            valueRange = MIN_DURATION_SEC.toFloat()..MAX_DURATION_SEC.toFloat(),
+            steps = MAX_DURATION_SEC - MIN_DURATION_SEC - 1,
+        )
+        if (duration > 10f) Text(
+            "Longer clips drift further from your prompt as they go.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text("Quality", style = MaterialTheme.typography.labelLarge)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -79,8 +114,8 @@ fun CreateScreen(vm: SlopeamViewModel) {
             }
         }
         Button(
-            onClick = { vm.generate(prompt, quality) },
-            enabled = !gen.running && prompt.isNotBlank(),
+            onClick = { vm.generate(prompt, quality, duration.toInt(), inputVideo) },
+            enabled = !gen.running && (prompt.isNotBlank() || inputVideo != null),
             modifier = Modifier.fillMaxWidth().height(56.dp),
         ) { Text("Generate") }
 

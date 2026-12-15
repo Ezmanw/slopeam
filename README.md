@@ -20,5 +20,6 @@ Min SDK 29, target 35, Kotlin + Jetpack Compose.
 ## Easter eggs
 
 - Rare joke status lines while generating
+- Clips up to 30 s; long ones are built in 3 s chunks and degrade as they go
 - Tap the title 7 times for Maximum Slop mode
 - Swear lines only when Settings → Swearing is on

@@ -8,6 +8,7 @@ import app.slopeam.data.Settings
 import app.slopeam.engine.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import android.net.Uri
 import java.io.File
 
 data class GenState(
@@ -45,11 +46,11 @@ class SlopeamViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setSwearing(on: Boolean) = viewModelScope.launch { settings.setSwearing(on) }
 
-    fun generate(prompt: String, quality: Quality) {
-        if (_gen.value.running || prompt.isBlank()) return
+    fun generate(prompt: String, quality: Quality, durationSec: Int, inputVideo: Uri?) {
+        if (_gen.value.running || (prompt.isBlank() && inputVideo == null)) return
         viewModelScope.launch {
             _gen.value = GenState(running = true, status = EasterEggs.normalStatus[0])
-            engine.generate(GenerationRequest(prompt, quality, maxSlop = maxSlop.value)) { e ->
+            engine.generate(GenerationRequest(prompt, quality, durationSec, inputVideo, maxSlop = maxSlop.value)) { e ->
                 _gen.value = when (e) {
                     is GenerationEvent.Progress -> {
                         val status = if (Math.random() < EasterEggs.JOKE_CHANCE / 10)
