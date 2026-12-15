@@ -55,3 +55,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: out/*.apk
+
+      - name: Publish "Latest build" release (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/*.apk slopeam-latest.apk
+          gh release delete latest-build -y --cleanup-tag || true
+          gh release create latest-build slopeam-latest.apk --target "$GITHUB_SHA" --prerelease \
+            --title "Latest build" --notes "Built from ${GITHUB_SHA::7}. Download slopeam-latest.apk and install it."
