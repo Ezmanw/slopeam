@@ -16,11 +16,13 @@ data class GenState(
     val status: String = "",
     val progress: Float = 0f,
     val error: String? = null,
+    val lastClip: File? = null,
 )
 
 class SlopeamViewModel(app: Application) : AndroidViewModel(app) {
     val settings = Settings(app)
-    private val engine: VideoEngine = PlaceholderEngine()
+    private val engine: VideoEngine = MovetoyEngine(app)
+    private val clipsDir = File(app.filesDir, "clips").apply { mkdirs() }
 
     val swearing = settings.swearing.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val maxSlop = settings.maxSlopUnlocked.stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -28,7 +30,9 @@ class SlopeamViewModel(app: Application) : AndroidViewModel(app) {
     private val _gen = MutableStateFlow(GenState())
     val gen: StateFlow<GenState> = _gen
 
-    private val _clips = MutableStateFlow<List<File>>(emptyList())
+    private val _clips = MutableStateFlow(
+        clipsDir.listFiles { f -> f.extension == "mp4" }?.sortedByDescending { it.lastModified() } ?: emptyList()
+    )
     val clips: StateFlow<List<File>> = _clips
 
     private var logoTaps = 0
@@ -62,7 +66,7 @@ class SlopeamViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     is GenerationEvent.Done -> {
                         _clips.value = listOf(e.video) + _clips.value
-                        GenState()
+                        GenState(lastClip = e.video)
                     }
                     is GenerationEvent.Failed -> GenState(error = e.message)
                 }

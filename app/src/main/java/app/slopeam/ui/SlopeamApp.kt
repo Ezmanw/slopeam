@@ -1,6 +1,9 @@
 package app.slopeam.ui
 
+import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
+import java.io.File
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -124,6 +127,9 @@ fun CreateScreen(vm: SlopeamViewModel) {
             Text(gen.status, style = MaterialTheme.typography.bodyMedium)
         }
         gen.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        gen.lastClip?.let { clip ->
+            Button(onClick = { openClip(ctx, clip) }, modifier = Modifier.fillMaxWidth()) { Text("Watch it") }
+        }
     }
 }
 
@@ -133,7 +139,22 @@ fun GalleryScreen(vm: SlopeamViewModel) {
     val swearing by vm.swearing.collectAsState()
     Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
         if (clips.isEmpty()) Text(EasterEggs.emptyGallery(swearing))
-        else Column { clips.forEach { Text(it.name) } } // TODO: thumbnail grid + player
+        else {
+            val ctx = LocalContext.current
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                clips.forEach { clip ->
+                    ListItem(
+                        headlineContent = { Text(clip.nameWithoutExtension) },
+                        supportingContent = { Text("${clip.length() / 1024} KB") },
+                        leadingContent = { Icon(Icons.Default.PlayCircle, null) },
+                        trailingContent = {
+                            IconButton(onClick = { shareClip(ctx, clip) }) { Icon(Icons.Default.Share, "Share") }
+                        },
+                        modifier = Modifier.clickable { openClip(ctx, clip) },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -149,4 +170,20 @@ fun SettingsScreen(vm: SlopeamViewModel) {
             trailingContent = { Switch(swearing, { vm.setSwearing(it) }) },
         )
     }
+}
+
+private fun clipUri(ctx: android.content.Context, clip: File): Uri =
+    FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", clip)
+
+fun openClip(ctx: android.content.Context, clip: File) {
+    val intent = Intent(Intent.ACTION_VIEW).setDataAndType(clipUri(ctx, clip), "video/mp4")
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(Intent.createChooser(intent, "Watch with"))
+}
+
+fun shareClip(ctx: android.content.Context, clip: File) {
+    val intent = Intent(Intent.ACTION_SEND).setType("video/mp4")
+        .putExtra(Intent.EXTRA_STREAM, clipUri(ctx, clip))
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(Intent.createChooser(intent, "Share slop"))
 }
