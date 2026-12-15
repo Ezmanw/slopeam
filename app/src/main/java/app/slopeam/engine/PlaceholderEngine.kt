@@ -8,7 +8,7 @@ class PlaceholderEngine : VideoEngine {
         for (stage in Stage.entries) {
             val ticks = if (stage == Stage.VIDEO) 10 * request.chunks else 10
             for (i in 1..ticks) {
-                delay(30L * request.quality.steps)
+                delay(10L * request.quality.steps)
                 onEvent(GenerationEvent.Progress(stage, i / ticks.toFloat(), chunk = (i - 1) / 10))
             }
         }

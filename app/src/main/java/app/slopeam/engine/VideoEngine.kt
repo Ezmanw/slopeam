@@ -3,15 +3,23 @@ package app.slopeam.engine
 import android.net.Uri
 import java.io.File
 
-enum class Quality(val label: String, val framesPerChunk: Int, val size: Int, val steps: Int) {
-    DRAFT("Draft", 8, 192, 4),
-    STANDARD("Standard", 12, 256, 6),
-    HIGH("High", 16, 320, 8),
+/**
+ * Default video model: Movetoy (51M params, MIT). It renders 32x32, 16 frames, ~2 s per run,
+ * then we upscale. Fewer sampling steps = blobbier, wronger, better.
+ */
+enum class Quality(val label: String, val steps: Int, val outWidth: Int, val outHeight: Int) {
+    BIG_SLOP("Big Slop", 4, 192, 128),
+    DRAFT("Draft", 8, 192, 128),
+    STANDARD("Standard", 16, 256, 256),
+    HIGH("High", 24, 320, 320),
 }
+
+const val MODEL_SIZE_PX = 32
+const val FRAMES_PER_CHUNK = 16
 
 const val MIN_DURATION_SEC = 2
 const val MAX_DURATION_SEC = 30
-const val CHUNK_SEC = 3
+const val CHUNK_SEC = 2
 
 data class GenerationRequest(
     val prompt: String,
