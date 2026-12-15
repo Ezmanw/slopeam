@@ -33,7 +33,14 @@ fun SlopeamApp(vm: SlopeamViewModel = viewModel()) {
     val current by nav.currentBackStackEntryAsState()
     val route = current?.destination?.route
 
-    MaterialTheme(colorScheme = darkColorScheme()) {
+    val ctx = LocalContext.current
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val colors = when {
+        android.os.Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+        dark -> darkColorScheme()
+        else -> lightColorScheme()
+    }
+    MaterialTheme(colorScheme = colors) {
         CrashReport()
         Scaffold(bottomBar = {
             NavigationBar {
