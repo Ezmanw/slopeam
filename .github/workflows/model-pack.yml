@@ -1,0 +1,29 @@
+name: Build model pack
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  movetoy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q huggingface_hub onnx onnxruntime numpy "imageio[ffmpeg]"
+      - run: python tools/export_movetoy.py pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: movetoy-pack
+          path: pack/
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete models-movetoy-v1 -y --cleanup-tag || true
+          gh release create models-movetoy-v1 --title "Model drop: Movetoy v1" \
+            --notes "Movetoy (MIT, 51M params) as int8 ONNX. Patch notes: blobs now 12% blobbier. Probably." \
+            pack/movetoy-step-int8.onnx pack/movetoy.json pack/test-int8-4steps.mp4 pack/test-int8-24steps.mp4
