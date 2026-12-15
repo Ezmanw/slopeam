@@ -1,0 +1,19 @@
+name: Inspect Movetoy
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q huggingface_hub
+      - run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download, list_repo_files
+          print(list_repo_files("Kompaktion/Movetoy"))
+          d = snapshot_download("Kompaktion/Movetoy", allow_patterns=["tiny_video/*", "*.json", "*.md"])
+          import os
+          for root, _, files in os.walk(d):
+              for f in files:
+                  p = os.path.join(root, f)
+                  if f.endswith((".py", ".json")):
+                      print("=====", p); print(open(p).read())
+          PY
