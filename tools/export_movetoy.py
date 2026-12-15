@@ -42,7 +42,7 @@ class Step(nn.Module):
         return vu + cfg_scale * (vc - vu)
 
 step = Step(net)
-net.train()  # dropout is 0; train mode just skips the fused TransformerEncoder fast path that ONNX can't trace
+torch.backends.mha.set_fastpath_enabled(False)  # fused encoder kernel has no ONNX export
 tok = M.tokenizer_for(cfg)
 tokens = tok(["a red circle and a blue circle merge into a purple circle"])
 x = torch.randn(1, 3, cfg.frames, cfg.size, cfg.size, generator=torch.Generator().manual_seed(0))
